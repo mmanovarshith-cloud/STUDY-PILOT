@@ -1,0 +1,594 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>StudyFlow — Smart Student Planner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#0b1020;
+  --panel:#111a2d;
+  --panel2:#172239;
+  --line:#26344e;
+  --text:#f0f4ff;
+  --muted:#94a3bb;
+  --blue:#6688ff;
+  --cyan:#4dd9d0;
+  --purple:#a68aff;
+  --green:#52d6a0;
+  --orange:#ffb86b;
+  --red:#ff7185;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;min-height:100vh;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#0d1527;border-right:1px solid var(--line);
+  padding:27px 17px;position:fixed;inset:0 auto 0 0;z-index:10;
+  display:flex;flex-direction:column;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 9px 35px}
+.brand-icon{
+  width:42px;height:42px;border-radius:14px;
+  display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,#6589ff,#a28aff);
+  box-shadow:0 6px 25px #6688ff44;
+}
+.brand h2{font-family:Outfit;font-size:21px;letter-spacing:-.7px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.4px}
+.nav-label{color:#65748e;font-size:10px;font-weight:800;letter-spacing:1.6px;padding:10px 12px}
+.nav{display:grid;gap:6px}
+.nav button{
+  border:0;background:transparent;color:var(--muted);width:100%;
+  padding:12px 13px;border-radius:11px;text-align:left;
+  display:flex;align-items:center;gap:13px;transition:.2s;
+}
+.nav button:hover,.nav button.active{background:#1c2b49;color:white}
+.nav button.active{box-shadow:inset 3px 0 var(--blue)}
+.nav-icon{font-size:18px;width:23px;text-align:center}
+.sidebar-bottom{margin-top:auto}
+.profile{
+  border-top:1px solid var(--line);padding:19px 5px 0;
+  display:flex;align-items:center;gap:11px;
+}
+.avatar{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,#718cff,#b38cff);font-weight:800;
+}
+.profile strong{font-size:13px;display:block}
+.profile small{color:var(--muted);font-size:11px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:30px 38px 55px;max-width:1700px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:15px}
+.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.4px;font-weight:700;text-transform:uppercase}
+h1,h2,h3{font-family:Outfit}
+.topbar h1{font-size:27px;margin-top:5px;letter-spacing:-.7px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.date-label{color:var(--muted);font-size:12px}
+.primary,.secondary,.danger{
+  border:0;border-radius:11px;padding:11px 17px;font-weight:700;font-size:12px;
+}
+.primary{background:linear-gradient(110deg,#6487ff,#8b76ed);color:white;box-shadow:0 5px 20px #6688ff30}
+.primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.secondary{background:#202e49;color:#dce6ff;border:1px solid #314261}
+.danger{background:#452532;color:#ffabb5}
+.page{display:none}
+.page.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.welcome{
+  border:1px solid #33466a;border-radius:22px;padding:27px 30px;
+  background:radial-gradient(ellipse at 85% 10%,#596fdc55,transparent 42%),
+  linear-gradient(115deg,#192a49,#171d3b 75%);
+  margin-bottom:23px;position:relative;overflow:hidden;
+}
+.welcome:after{content:"✦";position:absolute;right:45px;top:12px;font-size:95px;color:#ffffff12}
+.welcome h2{font-size:25px;margin:8px 0}
+.welcome p{font-size:13px;color:#b9c6e1;line-height:1.7;max-width:530px}
+.welcome .primary{margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:23px}
+.stat,.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;
+}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#25365a}
+.stat small{color:var(--muted);font-size:12px}
+.stat h2{font-size:27px;margin:14px 0 4px}
+.stat p{font-size:11px;color:var(--muted)}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin:25px 0 15px}
+.section-heading h2{font-size:17px}
+.section-heading button{background:none;border:0;color:#93aaff;font-size:12px}
+.two-col{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.card h3{font-size:15px;margin-bottom:5px}
+.card-sub{color:var(--muted);font-size:11px;margin-bottom:19px}
+.progress-row{margin:17px 0}
+.progress-info{display:flex;justify-content:space-between;font-size:12px;margin-bottom:9px}
+.progress-info span:last-child{color:var(--muted)}
+.progress{height:7px;background:#25324a;border-radius:10px;overflow:hidden}
+.progress div{height:100%;border-radius:10px;background:linear-gradient(90deg,#6588ff,#4dd9d0)}
+.schedule-item{
+  display:flex;gap:13px;align-items:center;padding:13px 0;
+  border-bottom:1px solid #26344e;
+}
+.schedule-item:last-child{border:0}
+.time{font-size:11px;color:var(--muted);width:65px;flex-shrink:0}
+.schedule-dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.schedule-text{flex:1}
+.schedule-text strong{font-size:12px;display:block}
+.schedule-text small{color:var(--muted);font-size:10px}
+.tag{font-size:10px;color:#9db5ff;background:#27375a;padding:5px 9px;border-radius:20px}
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:7px 0 22px}
+.page-header h2{font-size:24px}
+.page-header p{color:var(--muted);font-size:12px;margin-top:5px}
+.toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.field,select,textarea{
+  background:#101a2e;color:var(--text);border:1px solid #30405d;
+  border-radius:10px;padding:11px 12px;outline:none;width:100%;font-size:12px;
+}
+.field:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.toolbar .field{max-width:260px}
+.task-list{display:grid;gap:10px}
+.task{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:15px 17px;display:flex;align-items:center;gap:13px;
+}
+.task input[type=checkbox]{accent-color:#718cff;width:17px;height:17px}
+.task-info{flex:1;min-width:0}
+.task-info strong{font-size:13px;display:block;overflow-wrap:anywhere}
+.task-info small{color:var(--muted);font-size:10px}
+.task.done .task-info strong{text-decoration:line-through;color:#728099}
+.task-actions{display:flex;gap:7px}
+.icon-btn{background:#202e49;border:0;border-radius:8px;color:#c5d1e7;padding:7px 9px}
+.icon-btn:hover{background:#35466b}
+.priority{font-size:10px;padding:5px 8px;border-radius:20px}
+.high{background:#492634;color:#ff9dab}
+.medium{background:#483820;color:#ffca83}
+.low{background:#1e403b;color:#76e5c2}
+.subject-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.subject-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px}
+.subject-card h3{font-size:15px;margin:12px 0 5px}
+.subject-card p{font-size:11px;color:var(--muted);margin-bottom:14px}
+.subject-top{display:flex;justify-content:space-between;align-items:center}
+.subject-emoji{font-size:22px}
+.subject-card button{margin-top:14px}
+.insight{background:#172843;border:1px solid #314b72;border-radius:13px;padding:15px;margin:12px 0}
+.insight strong{font-size:12px}
+.insight p{font-size:11px;color:#b5c4dd;line-height:1.6;margin-top:6px}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.big-number{font-family:Outfit;font-size:34px;margin:14px 0 5px}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:30px}
+.modal-backdrop{
+  position:fixed;inset:0;background:#030817bb;display:none;
+  align-items:center;justify-content:center;padding:18px;z-index:30;
+}
+.modal-backdrop.open{display:flex}
+.modal{background:#131f34;border:1px solid #344664;border-radius:18px;padding:24px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+.modal h2{font-size:20px;margin-bottom:17px}
+.form-group{margin:13px 0}
+.form-group label{font-size:11px;color:#adbad1;display:block;margin-bottom:7px}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.timer{text-align:center;padding:25px 10px}
+.timer-circle{
+  width:225px;height:225px;border-radius:50%;margin:20px auto;
+  border:7px solid #2d426d;display:grid;place-items:center;
+  box-shadow:0 0 45px #6487ff18;
+}
+.timer-number{font-family:Outfit;font-size:53px;font-weight:700}
+.timer-label{font-size:11px;color:var(--muted)}
+.timer-controls{display:flex;justify-content:center;gap:10px}
+.notice{color:var(--muted);font-size:10px;line-height:1.6;margin-top:15px}
+.mobile-head{display:none}
+@media(max-width:1050px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .subject-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:720px){
+ .sidebar{width:70px;padding:18px 9px}
+ .brand{padding:0 4px 28px}
+ .brand h2,.brand small,.nav-label,.nav button .nav-text,.profile div:last-child{display:none}
+ .nav button{justify-content:center;padding:13px 5px}
+ .nav-icon{width:auto;font-size:20px}
+ .profile{justify-content:center;padding-top:15px}
+ .main{margin-left:70px;width:calc(100% - 70px);padding:22px 15px 40px}
+ .topbar{align-items:flex-start;flex-direction:column;margin-bottom:22px}
+ .topbar h1{font-size:23px}
+ .two-col,.analytics-grid{grid-template-columns:1fr}
+ .welcome{padding:23px 19px}
+ .welcome h2{font-size:21px}
+ .stats{gap:9px}
+ .stat{padding:14px}
+ .stat h2{font-size:23px}
+ .subject-grid{grid-template-columns:1fr}
+ .page-header{align-items:flex-start}
+}
+@media(max-width:400px){
+ .stats{grid-template-columns:1fr 1fr}
+ .stat h2{font-size:20px}
+ .top-actions{width:100%;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">✦</div>
+    <div><h2>StudyFlow</h2><small>STUDY SMARTER</small></div>
+  </div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard"><span class="nav-icon">◫</span><span class="nav-text">Dashboard</span></button>
+    <button data-page="planner"><span class="nav-icon">▦</span><span class="nav-text">Study Planner</span></button>
+    <button data-page="tasks"><span class="nav-icon">☑</span><span class="nav-text">My Tasks</span></button>
+    <button data-page="subjects"><span class="nav-icon">▤</span><span class="nav-text">My Subjects</span></button>
+    <button data-page="focus"><span class="nav-icon">◷</span><span class="nav-text">Focus Mode</span></button>
+    <button data-page="analytics"><span class="nav-icon">↗</span><span class="nav-text">Analytics</span></button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="profile">
+      <div class="avatar">S</div>
+      <div><strong>Student Workspace</strong><small>Personal account</small></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div>
+    <div class="eyebrow" id="todayLabel">YOUR LEARNING SPACE</div>
+    <h1 id="pageTitle">Dashboard</h1>
+  </div>
+  <div class="top-actions">
+    <span class="date-label" id="currentDate"></span>
+    <button class="primary" onclick="openTaskModal()">＋ Add task</button>
+  </div>
+</header>
+
+<section class="page active" id="dashboard">
+  <div class="welcome">
+    <div class="eyebrow">YOUR DAILY STUDY SPACE</div>
+    <h2>Make today count. ✨</h2>
+    <p>Small steps every day lead to big results. Organise your learning, stay focused and make progress towards your academic goals.</p>
+    <button class="primary" onclick="navigate('planner')">Plan your study day →</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-top"><small>Total tasks</small><span class="stat-icon">☑</span></div><h2 id="totalTasks">0</h2><p>Tasks in your workspace</p></div>
+    <div class="stat"><div class="stat-top"><small>Completed</small><span class="stat-icon">✓</span></div><h2 id="completedTasks">0</h2><p>Tasks successfully completed</p></div>
+    <div class="stat"><div class="stat-top"><small>Study sessions</small><span class="stat-icon">◷</span></div><h2 id="sessionCount">0</h2><p>Planned study sessions</p></div>
+    <div class="stat"><div class="stat-top"><small>Subjects</small><span class="stat-icon">▤</span></div><h2 id="subjectCount">0</h2><p>Subjects being tracked</p></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <h3>Subject progress</h3><p class="card-sub">Your current learning confidence</p>
+      <div id="dashboardSubjects"></div>
+    </div>
+    <div class="card">
+      <h3>Upcoming study sessions</h3><p class="card-sub">Your next planned activities</p>
+      <div id="dashboardSchedule"></div>
+    </div>
+  </div>
+  <div class="section-heading"><h2>Today's priorities</h2><button onclick="navigate('tasks')">View all tasks →</button></div>
+  <div class="task-list" id="dashboardTasks"></div>
+</section>
+
+<section class="page" id="planner">
+  <div class="page-header">
+    <div><h2>Study Planner</h2><p>Organise your sessions and make every hour count.</p></div>
+    <button class="primary" onclick="openSessionModal()">＋ Add session</button>
+  </div>
+  <div class="card">
+    <h3>Your study schedule</h3><p class="card-sub">All your planned learning sessions</p>
+    <div id="plannerList"></div>
+  </div>
+</section>
+
+<section class="page" id="tasks">
+  <div class="page-header">
+    <div><h2>My Tasks</h2><p>Keep track of assignments, revision and deadlines.</p></div>
+    <button class="primary" onclick="openTaskModal()">＋ New task</button>
+  </div>
+  <div class="toolbar">
+    <input class="field" id="taskSearch" placeholder="Search your tasks..." oninput="renderTasks()">
+    <select class="field" id="taskFilter" onchange="renderTasks()">
+      <option value="all">All tasks</option>
+      <option value="pending">Pending</option>
+      <option value="completed">Completed</option>
+    </select>
+  </div>
+  <div class="task-list" id="taskList"></div>
+</section>
+
+<section class="page" id="subjects">
+  <div class="page-header">
+    <div><h2>My Subjects</h2><p>Track your confidence and identify areas for improvement.</p></div>
+    <button class="primary" onclick="openSubjectModal()">＋ Add subject</button>
+  </div>
+  <div class="subject-grid" id="subjectGrid"></div>
+  <div class="section-heading"><h2>Smart learning insights</h2></div>
+  <div id="insights"></div>
+</section>
+
+<section class="page" id="focus">
+  <div class="page-header">
+    <div><h2>Focus Mode</h2><p>Give your attention to one task at a time.</p></div>
+  </div>
+  <div class="card timer">
+    <div class="eyebrow">POMODORO FOCUS SESSION</div>
+    <h2 style="margin-top:8px">Deep work starts here.</h2>
+    <div class="timer-circle">
+      <div><div class="timer-number" id="timerDisplay">25:00</div><div class="timer-label" id="timerStatus">READY TO FOCUS</div></div>
+    </div>
+    <div class="timer-controls">
+      <button class="primary" id="timerToggle" onclick="toggleTimer()">Start focus</button>
+      <button class="secondary" onclick="resetTimer()">Reset</button>
+    </div>
+    <p class="notice">A focus session is 25 minutes, followed by a short break. Keep your study materials ready and minimise distractions.</p>
+  </div>
+</section>
+
+<section class="page" id="analytics">
+  <div class="page-header">
+    <div><h2>Learning Analytics</h2><p>Understand your progress and plan your next steps.</p></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Completion rate</small><h2 id="completionRate">0%</h2><p>Of all your tasks</p></div>
+    <div class="stat"><small>Pending tasks</small><h2 id="pendingCount">0</h2><p>Still to complete</p></div>
+    <div class="stat"><small>Strongest subject</small><h2 id="strongSubject" style="font-size:18px">—</h2><p>Highest confidence</p></div>
+    <div class="stat"><small>Needs attention</small><h2 id="weakSubject" style="font-size:18px">—</h2><p>Lowest confidence</p></div>
+  </div>
+  <div class="analytics-grid">
+    <div class="card"><h3>Task completion</h3><p class="card-sub">Your overall task performance</p><div class="big-number" id="analyticsPercent">0%</div><div class="progress"><div id="analyticsBar" style="width:0%"></div></div></div>
+    <div class="card"><h3>Subject confidence</h3><p class="card-sub">Your self-reported mastery levels</p><div id="analyticsSubjects"></div></div>
+  </div>
+  <p class="notice">Analytics are calculated from the information you enter. Subject confidence is self-assessed, not an automatic evaluation of exam performance.</p>
+</section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h2 id="modalTitle">Add item</h2>
+    <form id="modalForm">
+      <div id="modalFields"></div>
+      <div class="form-actions">
+        <button type="button" class="secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'studyflow_v1';
+
+const initialData = {
+  tasks: [],
+  sessions: [],
+  subjects: [
+    {id:1,name:'Mathematics',icon:'📐',level:45},
+    {id:2,name:'Programming',icon:'💻',level:65},
+    {id:3,name:'English',icon:'📚',level:80}
+  ]
+};
+
+let data = loadData();
+let modalAction = null;
+let timerSeconds = 25*60;
+let timerInterval = null;
+let timerRunning = false;
+
+function loadData(){
+  try {
+    const saved = localStorage.getItem(KEY);
+    return saved ? {...initialData,...JSON.parse(saved)} : structuredClone(initialData);
+  } catch(e){ return structuredClone(initialData); }
+}
+function saveData(){
+  localStorage.setItem(KEY,JSON.stringify(data));
+  renderAll();
+}
+function uid(){return Date.now()+Math.floor(Math.random()*10000)}
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function dateToday(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function formatDate(s){
+  if(!s)return 'No date';
+  return new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+$('currentDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $(page).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  const titles={dashboard:'Dashboard',planner:'Study Planner',tasks:'My Tasks',subjects:'My Subjects',focus:'Focus Mode',analytics:'Analytics'};
+  $('pageTitle').textContent=titles[page];
+  renderAll();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+
+function openModal(title,fields,action){
+  modalAction=action;
+  $('modalTitle').textContent=title;
+  $('modalFields').innerHTML=fields;
+  $('modalBackdrop').classList.add('open');
+}
+function closeModal(){
+  $('modalBackdrop').classList.remove('open');
+  $('modalForm').reset();
+  modalAction=null;
+}
+function group(label,content){
+  return `<div class="form-group"><label>${label}</label>${content}</div>`;
+}
+function openTaskModal(){
+  openModal('Create a new task',
+    group('Task title','<input class="field" name="title" required maxlength="100" placeholder="e.g. Complete mathematics assignment">')+
+    group('Subject',`<select name="subject"><option value="">General</option>${data.subjects.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select>`)+
+    group('Due date','<input class="field" name="date" type="date">')+
+    group('Priority','<select name="priority"><option value="high">High priority</option><option value="medium" selected>Medium priority</option><option value="low">Low priority</option></select>'),
+    values=>{
+      data.tasks.unshift({id:uid(),...values,done:false});
+      saveData();
+    });
+}
+function openSessionModal(){
+  openModal('Plan a study session',
+    group('Session title','<input class="field" name="title" required maxlength="100" placeholder="e.g. Revise calculus">')+
+    group('Subject',`<select name="subject" required>${data.subjects.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select>`)+
+    group('Date','<input class="field" name="date" type="date" required value="'+dateToday()+'">')+
+    group('Start time','<input class="field" name="time" type="time" required value="17:00">')+
+    group('Duration (minutes)','<input class="field" name="duration" type="number" min="5" max="600" value="60" required>'),
+    values=>{data.sessions.push({id:uid(),...values});saveData()});
+}
+function openSubjectModal(){
+  openModal('Add a subject',
+    group('Subject name','<input class="field" name="name" required maxlength="50" placeholder="e.g. Physics">')+
+    group('Icon','<select name="icon"><option>📘</option><option>📐</option><option>💻</option><option>🧪</option><option>📚</option><option>🌍</option><option>🎯</option></select>')+
+    group('Current confidence','<select name="level"><option value="20">20% — Need help</option><option value="40">40% — Learning</option><option value="60" selected>60% — Developing</option><option value="80">80% — Confident</option><option value="100">100% — Very confident</option></select>'),
+    values=>{data.subjects.push({id:uid(),...values,level:Number(values.level)});saveData()});
+}
+$('modalForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!modalAction)return;
+  const values=Object.fromEntries(new FormData(e.target).entries());
+  const action=modalAction;
+  closeModal();
+  action(values);
+});
+
+function toggleTask(id){
+  const t=data.tasks.find(t=>t.id===id);
+  if(t)t.done=!t.done;
+  saveData();
+}
+function deleteItem(type,id){
+  if(!confirm('Delete this item?'))return;
+  data[type]=data[type].filter(x=>x.id!==id);
+  saveData();
+}
+function editSubject(id){
+  const s=data.subjects.find(x=>x.id===id);
+  if(!s)return;
+  openModal('Update subject confidence',
+    group('Subject name',`<input class="field" name="name" required value="${esc(s.name)}">`)+
+    group('Confidence level',`<input class="field" name="level" type="range" min="0" max="100" step="5" value="${s.level}" oninput="$('levelValue').textContent=this.value+'%'"><p id="levelValue" style="font-size:12px;color:var(--muted);margin-top:7px">${s.level}%</p>`),
+    v=>{s.name=v.name;s.level=Number(v.level);saveData()});
+}
+
+function renderTasks(){
+  const q=($('taskSearch')?.value||'').toLowerCase();
+  const filter=$('taskFilter')?.value||'all';
+  const list=data.tasks.filter(t=>
+    t.title.toLowerCase().includes(q) &&
+    (filter==='all'||(filter==='completed'?t.done:!t.done))
+  );
+  $('taskList').innerHTML=list.length?list.map(taskHTML).join(''):'<div class="empty">No tasks found. Add a task to get started.</div>';
+}
+function taskHTML(t){
+  return `<div class="task ${t.done?'done':''}">
+    <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})">
+    <div class="task-info"><strong>${esc(t.title)}</strong><small>${esc(t.subject||'General')} · ${formatDate(t.date)}</small></div>
+    <span class="priority ${esc(t.priority)}">${esc(t.priority)}</span>
+    <button class="icon-btn" onclick="deleteItem('tasks',${t.id})" aria-label="Delete task">✕</button>
+  </div>`;
+}
+function renderSubjects(){
+  $('subjectGrid').innerHTML=data.subjects.length?data.subjects.map(s=>`
+    <div class="subject-card">
+      <div class="subject-top"><span class="subject-emoji">${esc(s.icon)}</span><span class="tag">${s.level}% confidence</span></div>
+      <h3>${esc(s.name)}</h3><p>Self-assessed learning confidence</p>
+      <div class="progress"><div style="width:${s.level}%"></div></div>
+      <button class="secondary" onclick="editSubject(${s.id})">Update progress</button>
+      <button class="icon-btn" onclick="deleteItem('subjects',${s.id})">Delete</button>
+    </div>`).join(''):'<div class="empty">Add your first subject to get started.</div>';
+
+  const sorted=[...data.subjects].sort((a,b)=>a.level-b.level);
+  $('insights').innerHTML=sorted.length?`
+    <div class="insight"><strong>🎯 Area to focus on: ${esc(sorted[0].name)}</strong><p>This is your lowest self-reported confidence level (${sorted[0].level}%). Consider giving it additional revision time.</p></div>
+    <div class="insight"><strong>🌟 Your strongest area: ${esc(sorted[sorted.length-1].name)}</strong><p>Your highest confidence is ${sorted[sorted.length-1].level}%. Continue practising to maintain your understanding.</p></div>
+  `:'<div class="empty">Add subjects to receive learning insights.</div>';
+}
+function renderSessions(){
+  const list=[...data.sessions].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $('plannerList').innerHTML=list.length?list.map(s=>`
+    <div class="schedule-item">
+      <span class="time">${esc(s.time)}</span><span class="schedule-dot"></span>
+      <div class="schedule-text"><strong>${esc(s.title)}</strong><small>${esc(s.subject)} · ${formatDate(s.date)} · ${esc(s.duration)} min</small></div>
+      <button class="icon-btn" onclick="deleteItem('sessions',${s.id})">✕</button>
+    </div>`).join(''):'<div class="empty">No study sessions yet. Create your first session.</div>';
+}
+function renderDashboard(){
+  const done=data.tasks.filter(t=>t.done).length;
+  $('totalTasks').textContent=data.tasks.length;
+  $('completedTasks').textContent=done;
+  $('sessionCount').textContent=data.sessions.length;
+  $('subjectCount').textContent=data.subjects.length;
+  $('dashboardSubjects').innerHTML=data.subjects.length?data.subjects.map(s=>`
+    <div class="progress-row"><div class="progress-info"><span>${esc(s.icon)} ${esc(s.name)}</span><span>${s.level}%</span></div><div class="progress"><div style="width:${s.level}%"></div></div></div>`).join(''):'<div class="empty">Add subjects to see progress.</div>';
+  const sessions=[...data.sessions].filter(s=>s.date>=dateToday()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,4);
+  $('dashboardSchedule').innerHTML=sessions.length?sessions.map(s=>`
+    <div class="schedule-item"><span class="time">${esc(s.time)}</span><span class="schedule-dot"></span><div class="schedule-text"><strong>${esc(s.title)}</strong><small>${esc(s.subject)} · ${formatDate(s.date)}</small></div></div>`).join(''):'<div class="empty">Your schedule is clear. Add a study session.</div>';
+  const tasks=data.tasks.filter(t=>!t.done).slice(0,4);
+  $('dashboardTasks').innerHTML=tasks.length?tasks.map(taskHTML).join(''):'<div class="empty">All caught up! Add a new task when ready.</div>';
+}
+function renderAnalytics(){
+  const done=data.tasks.filter(t=>t.done).length;
+  const total=data.tasks.length;
+  const rate=total?Math.round(done/total*100):0;
+  $('completionRate').textContent=rate+'%';
+  $('pendingCount').textContent=total-done;
+  $('analyticsPercent').textContent=rate+'%';
+  $('analyticsBar').style.width=rate+'%';
+  const sorted=[...data.subjects].sort((a,b)=>a.level-b.level);
+  $('strongSubject').textContent=sorted.length?sorted[sorted.length-1].name:'—';
+  $('weakSubject').textContent=sorted.length?sorted[0].name:'—';
+  $('analyticsSubjects').innerHTML=sorted.length?sorted.map(s=>`
+    <div class="progress-row"><div class="progress-info"><span>${esc(s.name)}</span><span>${s.level}%</span></div><div class="progress"><div style="width:${s.level}%"></div></div></div>`).join(''):'<div class="empty">No subjects to analyse.</div>';
+}
+function renderAll(){
+  renderDashboard();renderTasks();renderSessions();renderSubjects();renderAnalytics();
+}
+function toggleTimer(){
+  if(timerRunning){
+    clearInterval(timerInterval);timerRunning=false;$('timerToggle').textContent='Resume focus';return;
+  }
+  timerRunning=true;$('timerToggle').textContent='Pause';
+  $('timerStatus').textContent='FOCUS IN PROGRESS';
+  timerInterval=setInterval(()=>{
+    timerSeconds--;
+    updateTimer();
+    if(timerSeconds<=0){
+      clearInterval(timerInterval);timerRunning=false;
+      $('timerToggle').textContent='Start focus';
+      $('timerStatus').textContent='SESSION COMPLETE';
+      alert('Focus session complete! Take a short break.');
+    }
+  },1000);
+}
+function resetTimer(){
+  clearInterval(timerInterval);timerRunning=false;timerSeconds=25*60;
+  $('timerToggle').textContent='Start focus';
+  $('timerStatus').textContent='READY TO FOCUS';updateTimer();
+}
+function updateTimer(){
+  $('timerDisplay').textContent=String(Math.floor(timerSeconds/60)).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0');
+}
+renderAll();
+</script>
+</body>
+</html>
